@@ -1,0 +1,17 @@
+# Orchestration: run the GitHub ingestion pipeline once a day.
+# In the dev target the schedule is paused automatically (mode: development).
+
+resources:
+  jobs:
+    github_ingestion_daily:
+      name: github_ingestion_daily
+
+      trigger:
+        periodic:
+          interval: 1
+          unit: DAYS
+
+      tasks:
+        - task_key: ingest_github
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.github_ingestion.id}

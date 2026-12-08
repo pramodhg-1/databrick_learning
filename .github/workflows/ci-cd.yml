@@ -1,0 +1,55 @@
+# CI/CD for the github_analytics Declarative Automation Bundle.
+# Validate on pull requests; deploy dev and prod on every push to main.
+# Requires repo secrets: DATABRICKS_HOST, DATABRICKS_TOKEN (see README).
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+env:
+  DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+  DATABRICKS_TOKEN: ${{ secrets.DATABRICKS_TOKEN }}
+
+jobs:
+  validate:
+    name: Validate bundle
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+      - name: Validate dev target
+        run: databricks bundle validate --target dev --log-level=error
+        working-directory: github_analytics
+
+  deploy-dev:
+    name: Deploy to dev
+    needs: validate
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+      - name: Deploy dev target
+        run: databricks bundle deploy --target dev
+        working-directory: github_analytics
+
+  deploy-prod:
+    name: Deploy to prod
+    needs: deploy-dev
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+      - name: Install Databricks CLI
+        uses: databricks/setup-cli@main
+      - name: Deploy prod target
+        run: databricks bundle deploy --target prod
+        working-directory: github_analytics

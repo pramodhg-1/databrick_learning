@@ -1,0 +1,50 @@
+# Data ingestion (DI): managed Lakeflow Connect pipeline pulling GitHub data
+# through the `databricks_ingestion` Unity Catalog connection.
+# In the dev target Databricks prefixes the pipeline name with `[dev <user>]`,
+# so it never collides with the prod pipeline.
+
+resources:
+  pipelines:
+    github_ingestion:
+      name: github_ingestion
+      catalog: workspace
+      schema: ingest_meta
+
+      ingestion_definition:
+        connection_name: databricks_ingestion
+        objects:
+          - table:
+              source_table: repositories
+              destination_catalog: workspace
+              destination_schema: github
+              destination_table: repositories
+          - table:
+              source_table: commits
+              destination_catalog: workspace
+              destination_schema: github
+              destination_table: commits
+          - table:
+              source_table: issues
+              destination_catalog: workspace
+              destination_schema: github
+              destination_table: issues
+          - table:
+              source_table: issue_comments
+              destination_catalog: workspace
+              destination_schema: github
+              destination_table: issue_comments
+          - table:
+              source_table: pull_requests
+              destination_catalog: workspace
+              destination_schema: github
+              destination_table: pull_requests
+          - table:
+              source_table: pull_request_commits
+              destination_catalog: workspace
+              destination_schema: github
+              destination_table: pull_request_commits
+          - table:
+              source_table: pull_request_reviews
+              destination_catalog: workspace
+              destination_schema: github
+              destination_table: pull_request_reviews
